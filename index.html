@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الأكواد التفاعلي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e4e4e4;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid #e9ecef;
+        }
+
+        h1 {
+            text-align: center;
+            color: #212529;
+            margin-bottom: 40px;
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 500;
+            border: 2px solid #6c757d;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            color: #6c757d;
+        }
+
+        .mode-btn.active {
+            border-color: #6f42c1;
+            color: #6f42c1;
+            background: rgba(111, 66, 193, 0.04);
+        }
+
+        .mode-btn:hover {
+            background: rgba(108, 117, 125, 0.04);
+        }
+
+        .mode-btn.active:hover {
+            background: rgba(111, 66, 193, 0.08);
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        #codeInput {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 17px;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            color: #212529;
+            letter-spacing: 1px;
+        }
+
+        #codeInput:focus {
+            outline: none;
+            border-color: #212529;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 500;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px solid currentColor;
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button:hover::before {
+            opacity: 1;
+            animation: borderPulse 0.6s ease-out;
+        }
+
+        @keyframes borderPulse {
+            0% {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        #activateBtn {
+            color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        #activateBtn:hover {
+            background: rgba(13, 110, 253, 0.04);
+        }
+
+        #clearBtn {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        #clearBtn:hover {
+            background: rgba(220, 53, 69, 0.04);
+        }
+
+        #resultBox {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 40px 30px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        #resultBox h2 {
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        #resultBox p {
+            margin: 10px 0;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #495057;
+        }
+
+        .options-section {
+            display: none;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .options-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .option-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #optionInput {
+            flex: 1;
+            padding: 14px 18px;
+            font-size: 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            color: #212529;
+        }
+
+        #optionInput:focus {
+            outline: none;
+            border-color: #212529;
+        }
+
+        .action-buttons {
+            display: none;
+            gap: 12px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .action-buttons.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #confirmBtn {
+            color: #198754;
+            border-color: #198754;
+        }
+
+        #confirmBtn:hover {
+            background: rgba(25, 135, 84, 0.04);
+        }
+
+        #backBtn {
+            color: #6c757d;
+            border-color: #6c757d;
+        }
+
+        #backBtn:hover {
+            background: rgba(108, 117, 125, 0.04);
+        }
+
+        .show {
+            display: flex !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .text-blue { color: #0d6efd; }
+        .text-red { color: #dc3545; }
+        .text-green { color: #198754; }
+        .text-black { color: #212529; }
+        .text-gray { color: #6c757d; }
+        .text-purple { color: #6f42c1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GETCODE</h1>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" id="orderMode">كود طلب</button>
+            <button class="mode-btn" id="cardMode">كود بطاقة</button>
+        </div>
+
+        <div class="input-section">
+            <input type="text" id="codeInput" placeholder="أدخل الكود هنا...">
+        </div>
+
+        <div class="button-group">
+            <button id="activateBtn">تفعيل</button>
+            <button id="clearBtn">مسح</button>
+        </div>
+
+        <div id="resultBox">
+            <p class="text-gray">في انتظار إدخال الكود...</p>
+        </div>
+
+        <div class="options-section" id="optionsSection">
+            <div class="option-input">
+                <input type="text" id="optionInput" placeholder="أدخل رقم الخيار...">
+            </div>
+        </div>
+
+        <div class="action-buttons button-group" id="actionButtons">
+            <button id="confirmBtn">تم</button>
+            <button id="backBtn">رجوع</button>
+        </div>
+    </div>
+
+    <script>
+        // أكواد الطلب
+        const orderCodes = {
+            'KEEPB23X': {
+                initialText: 'مرحباً! اختر من الخيارات التالية:',
+                initialColor: 'text-black',
+                options: {
+                    '1': { text: 'رابط التحميل APK:', color: 'text-green' },
+                },
+                optionsDisplay: '1 - تحميل APK\n',
+                afterChoiceText: 'تم التاكيد',
+                afterChoiceColor: 'text-blue',
+                finalText: 'https://adamzxc467-dot.github.io/keepbook.download.web.azx/',
+                finalColor: 'text-green'
+            },
+            'SBDOW231dX': {
+                initialText: 'اختر من الخيارات التالية',
+                initialColor: 'text-blue',
+                options: {
+                    '1': { text: 'الرابط:', color: 'text-green' },
+                },
+                optionsDisplay: '1 الموقع الرسمي\n \n ',
+                afterChoiceText: '',
+                afterChoiceColor: 'text-blue',
+                finalText: 'https://adamzxc467-dot.github.io/SBWEB1.0/',
+                finalColor: 'text-green'
+            },
+            'AD331': {
+                initialText: 'تمت اعمال الكتابة والتطوير والتصميم والرفع من AdamZ.Inc',
+                initialColor: 'text-black',
+                options: {
+            
+                },
+                optionsDisplay: '\n\n',
+                afterChoiceText: 'تم اختيار الخدمة:',
+                afterChoiceColor: 'text-blue',
+                finalText: 'تم تفعيل الخدمة بنجاح',
+                finalColor: 'text-green'
+            },
+             'GIT331': {
+                initialText: 'تم رفع الموقع من خدمة GitHub Page.',
+                initialColor: 'text-black',
+                options: {
+            
+                },
+                optionsDisplay: '\n\n',
+                afterChoiceText: 'تم اختيار الخدمة:',
+                afterChoiceColor: 'text-blue',
+                finalText: 'تم تفعيل الخدمة بنجاح',
+                finalColor: 'text-green'
+            }
+        };
+
+        // أكواد البطاقة
+        const cardCodes = {
+            '': {
+                initialText: 'بطاقة ائتمانية - اختر العملية:',
+                initialColor: 'text-purple',
+                options: {
+                    '1': { text: 'استعلام عن الرصيد', color: 'text-blue' },
+                    '2': { text: 'تحويل أموال', color: 'text-green' },
+                    '3': { text: 'دفع فواتير', color: 'text-black' }
+                },
+                optionsDisplay: '1 - استعلام عن الرصيد\n2 - تحويل أموال\n3 - دفع فواتير',
+                afterChoiceText: 'تم اختيار العملية:',
+                afterChoiceColor: 'text-purple',
+                finalText: 'تمت العملية بنجاح',
+                finalColor: 'text-green'
+            },
+            '': {
+                initialText: 'بطاقة فيزا - حدد نوع الخدمة:',
+                initialColor: 'text-purple',
+                options: {
+                    '1': { text: 'تفعيل البطاقة', color: 'text-green' },
+                    '2': { text: 'إيقاف مؤقت', color: 'text-red' },
+                    '3': { text: 'تغيير الرقم السري', color: 'text-blue' }
+                },
+                optionsDisplay: '1 - تفعيل البطاقة\n2 - إيقاف مؤقت\n3 - تغيير الرقم السري',
+                afterChoiceText: 'جاري معالجة الطلب:',
+                afterChoiceColor: 'text-purple',
+                finalText: 'تم تنفيذ العملية بنجاح',
+                finalColor: 'text-green'
+            },
+            '': {
+                initialText: 'بطاقة ماستركارد - اختر الإجراء:',
+                initialColor: 'text-purple',
+                options: {
+                    '1': { text: 'عرض المعاملات', color: 'text-blue' },
+                    '2': { text: 'طلب بطاقة جديدة', color: 'text-green' },
+                    '3': { text: 'إلغاء البطاقة', color: 'text-red' }
+                },
+                optionsDisplay: '1 - عرض المعاملات\n2 - طلب بطاقة جديدة\n3 - إلغاء البطاقة',
+                afterChoiceText: 'تم استلام طلبك:',
+                afterChoiceColor: 'text-purple',
+                finalText: 'تمت معالجة الطلب بنجاح',
+                finalColor: 'text-green'
+            }
+        };
+
+        let currentMode = 'order'; // order or card
+        let currentCode = null;
+        let currentStage = 'initial';
+
+        const codeInput = document.getElementById('codeInput');
+        const resultBox = document.getElementById('resultBox');
+        const optionsSection = document.getElementById('optionsSection');
+        const optionInput = document.getElementById('optionInput');
+        const actionButtons = document.getElementById('actionButtons');
+        const activateBtn = document.getElementById('activateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const backBtn = document.getElementById('backBtn');
+        const orderModeBtn = document.getElementById('orderMode');
+        const cardModeBtn = document.getElementById('cardMode');
+
+        orderModeBtn.addEventListener('click', () => switchMode('order'));
+        cardModeBtn.addEventListener('click', () => switchMode('card'));
+        activateBtn.addEventListener('click', activateCode);
+        clearBtn.addEventListener('click', clearAll);
+        confirmBtn.addEventListener('click', confirmChoice);
+        backBtn.addEventListener('click', goBack);
+
+        codeInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') activateCode();
+        });
+
+        optionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') confirmChoice();
+        });
+
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            if (mode === 'order') {
+                orderModeBtn.classList.add('active');
+                cardModeBtn.classList.remove('active');
+            } else {
+                cardModeBtn.classList.add('active');
+                orderModeBtn.classList.remove('active');
+            }
+            
+            clearAll();
+        }
+
+        function getCurrentCodes() {
+            return currentMode === 'order' ? orderCodes : cardCodes;
+        }
+
+        function activateCode() {
+            const code = codeInput.value.trim();
+            const codes = getCurrentCodes();
+            
+            if (!code) {
+                showResult('الرجاء إدخال كود!', 'text-red');
+                return;
+            }
+
+            if (codes[code]) {
+                currentCode = code;
+                currentStage = 'options';
+                const codeData = codes[code];
+                
+                resultBox.innerHTML = `
+                    <h2 class="${codeData.initialColor}">${codeData.initialText}</h2>
+                    <p class="text-gray" style="white-space: pre-line; margin-top: 15px;">${codeData.optionsDisplay}</p>
+                `;
+                resultBox.classList.add('fade-in');
+                
+                setTimeout(() => {
+                    optionsSection.classList.add('show');
+                    actionButtons.classList.add('show');
+                }, 100);
+                
+                optionInput.focus();
+            } else {
+                showResult('الكود غير صحيح!', 'text-red');
+            }
+        }
+
+        function confirmChoice() {
+            if (!currentCode || currentStage !== 'options') return;
+
+            const choice = optionInput.value.trim();
+            const codes = getCurrentCodes();
+            const codeData = codes[currentCode];
+
+            if (codeData.options[choice]) {
+                const selectedOption = codeData.options[choice];
+                
+                resultBox.innerHTML = `
+                    <h2 class="${codeData.afterChoiceColor}">${codeData.afterChoiceText}</h2>
+                    <p class="${selectedOption.color}" style="font-size: 18px; font-weight: 600; margin: 15px 0;">${selectedOption.text}</p>
+                    <p class="${codeData.finalColor}" style="margin-top: 20px;">${codeData.finalText}</p>
+                `;
+                resultBox.classList.add('fade-in');
+                
+                currentStage = 'final';
+                optionsSection.classList.remove('show');
+                optionInput.value = '';
+            } else {
+                showResult('خيار غير صحيح! الرجاء اختيار رقم من الخيارات المتاحة.', 'text-red');
+            }
+        }
+
+        function goBack() {
+            if (currentStage === 'options') {
+                clearAll();
+            } else if (currentStage === 'final') {
+                currentStage = 'options';
+                activateCode();
+            }
+        }
+
+        function clearAll() {
+            codeInput.value = '';
+            optionInput.value = '';
+            currentCode = null;
+            currentStage = 'initial';
+            
+            resultBox.innerHTML = '<p class="text-gray">في انتظار إدخال الكود...</p>';
+            optionsSection.classList.remove('show');
+            actionButtons.classList.remove('show');
+            
+            codeInput.focus();
+        }
+
+        function showResult(text, colorClass) {
+            resultBox.innerHTML = `<p class="${colorClass}" style="font-weight: 500;">${text}</p>`;
+            resultBox.classList.add('fade-in');
+            setTimeout(() => resultBox.classList.remove('fade-in'), 500);
+        }
+
+        codeInput.focus();
+    </script>
+</body>
+</html>
